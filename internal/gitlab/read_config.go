@@ -1,4 +1,4 @@
-package merge
+package gitlab
 
 import (
 	"fmt"

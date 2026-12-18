@@ -6,3 +6,5 @@
 .celo.json
 *.celo.yaml
 *.celo.json
+/report.json
+/rr.json

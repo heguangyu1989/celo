@@ -35,12 +35,15 @@ Celo is a Go-based CLI tool designed for developer productivity. The name repres
 ├── README.md            # Project readme
 ├── .gitignore           # Git ignore rules
 ├── AGENTS.md            # This file
+├── skills/              # Installable Agent Skills for external users
+│   └── SKILL.md         # Public celo skill definition and usage guide
 ├── cmd/                 # Command implementations
 │   ├── root.go          # Root command & command registration
 │   ├── build_info.go    # 'info' command
 │   ├── md5.go           # 'md5' command
 │   ├── password.go      # 'password' command
-│   ├── merge.go         # 'merge' command (GitLab MR)
+│   ├── merge.go         # 'merge' command (GitLab MR creation)
+│   ├── mr.go            # 'mr' command (GitLab MR review/comments/resolve)
 │   ├── env.go           # 'env' command (interactive env switcher)
 │   ├── net.go           # 'net' command (port checking)
 │   ├── docker.go        # 'docker' command (image verification)
@@ -48,8 +51,11 @@ Celo is a Go-based CLI tool designed for developer productivity. The name repres
 │   ├── sync.go          # 'sync' command (git master/main sync & cleanup)
 │   └── conf_cmd.go      # 'gen-default' command
 ├── internal/            # Internal packages
-│   └── merge/           # GitLab merge request logic
+│   └── gitlab/          # GitLab API client and MR review logic
+│       ├── client.go    # Resty client wrapper & config helpers
 │       ├── merge.go     # MR creation API call
+│       ├── review.go    # MR discussions/notes/resolve API calls
+│       ├── discussion.go # Discussion/Note/Position types
 │       ├── git_path.go  # Git URL parsing
 │       ├── read_config.go # Git config reading
 │       ├── types.go     # Domain types
@@ -102,6 +108,11 @@ go test ./pkg/utils/...
 | `celo md5 <file/string...>` | Calculate MD5 checksums | `--output` (json/yaml/table) |
 | `celo password` | Generate random passwords | `--length`, `--upper`, `--lower`, `--digits`, `--special`, `--custom`, `--count`, `--output` |
 | `celo merge` | Create GitLab merge request | `--src`, `--dst`, `--title`, `--tags` |
+| `celo mr comments <iid>` | List MR discussions/comments | `--author`, `--open-only`, `--output` |
+| `celo mr reply <iid> <discussion-id> <body>` | Reply to a discussion thread | - |
+| `celo mr resolve <iid> <discussion-id>` | Resolve a discussion thread | - |
+| `celo mr unresolve <iid> <discussion-id>` | Unresolve a discussion thread | - |
+| `celo mr comment <iid> <body>` | Create a top-level MR comment | - |
 | `celo env [path]` | Interactive environment file switcher | - |
 | `celo net port [port/range...]` | Check TCP port status | `--output`, `--timeout` |
 | `celo docker check [images...]` | Verify Docker images exist | `--output` |
@@ -128,7 +139,7 @@ The config file is loaded automatically on startup. Use `--config` flag to speci
 ### Package Organization
 
 1. **cmd/**: Each command is in its own file. Most commands are registered in `cmd/root.go` via `init()` function, but some commands (e.g., `password`, `vc`) register themselves via `init()` in their own files.
-2. **internal/**: Private implementation details. The `merge` package handles GitLab API interactions.
+2. **internal/**: Private implementation details. The `gitlab` package handles GitLab API interactions (MR creation, review discussions, comments, resolve/unresolve).
 3. **pkg/**: Public reusable packages:
    - `config`: Configuration management with YAML/JSON support
    - `utils`: General-purpose utilities (file ops, math, password generation)
@@ -216,11 +227,13 @@ Uses Charmbracelet's Bubble Tea framework for interactive list selection. See `c
 
 ### GitLab Integration
 
-The `merge` command:
-1. Reads Git config to get remote URL
+The `merge` and `mr` commands share `internal/gitlab.Client`:
+1. Reads Git config to get remote URL and derives GitLab base URL + project ID
 2. Parses GitLab URL (supports both HTTPS and SSH formats)
-3. Creates MR via GitLab API v4
-4. Requires `gitlab_token` in config file
+3. Uses `PRIVATE-TOKEN` header for authentication
+4. Requires `gitlab_token` in config file (`~/.celo.yaml` or `--config`)
+
+`mr` subcommands cover reading review discussions (filterable by author/open-only), replying to threads, creating top-level MR notes, and resolving/unresolving threads.
 
 ### Platform-Specific Code
 

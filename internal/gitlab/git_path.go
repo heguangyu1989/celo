@@ -1,4 +1,4 @@
-package merge
+package gitlab
 
 import (
 	"fmt"
@@ -80,9 +80,7 @@ func parseGitlabPath(input string) (GitPathInfo, error) {
 			if u.Scheme == "ssh" {
 				ret.Scheme = "https"
 				ret.Host = u.Hostname()
-				if u.Port() != "" {
-					ret.Host += ":" + u.Port()
-				}
+
 			}
 			ret.Path = u.Path
 		}

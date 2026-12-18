@@ -1,4 +1,4 @@
-package merge
+package gitlab
 
 import (
 	"testing"
@@ -40,7 +40,7 @@ func TestParsePathAdditionalBranches(t *testing.T) {
 	info, err := ParsePath("ssh://git@gitlab.example.com:2222/group/project.git", GitTypeGitlab)
 	require.NoError(t, err)
 	assert.Equal(t, "https", info.Scheme)
-	assert.Equal(t, "gitlab.example.com:2222", info.Host)
+	assert.Equal(t, "gitlab.example.com", info.Host)
 
 	_, err = ParsePath("", GitTypeGitlab)
 	require.Error(t, err)

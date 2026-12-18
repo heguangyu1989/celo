@@ -29,6 +29,7 @@ func init() {
 	rootCmd.AddCommand(GetMD5Cmd())
 	rootCmd.AddCommand(GetGenDefaultCmd())
 	rootCmd.AddCommand(GetMergeCommand())
+	rootCmd.AddCommand(GetMRCmd())
 	rootCmd.AddCommand(GetEnvListCmd())
 	rootCmd.AddCommand(GetVCCmd())
 	rootCmd.AddCommand(GetDockerCmd())
