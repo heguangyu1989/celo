@@ -48,3 +48,8 @@ func prependFakeCommand(t *testing.T, name string, content string) {
 	oldPath := os.Getenv("PATH")
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+oldPath)
 }
+
+func prependFakeGitCmd(t *testing.T, content string) {
+	t.Helper()
+	prependFakeCommand(t, "git", content)
+}

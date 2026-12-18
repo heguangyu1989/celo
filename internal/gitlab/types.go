@@ -1,4 +1,4 @@
-package merge
+package gitlab
 
 type MergeRequestSlim struct {
 	MergeID      string `json:"merge_id"`

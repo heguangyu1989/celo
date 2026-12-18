@@ -3,7 +3,7 @@ package cmd
 import (
 	"errors"
 
-	"github.com/heguangyu1989/celo/internal/merge"
+	"github.com/heguangyu1989/celo/internal/gitlab"
 	"github.com/spf13/cobra"
 )
 
@@ -29,5 +29,13 @@ func runMergeCommand(cmd *cobra.Command, args []string) error {
 		return errors.New("src, dst and title must be set")
 	}
 
-	return merge.Merge(srcBranch, dstBranch, title, tags)
+	client, err := gitlab.NewClientFromConfig()
+	if err != nil {
+		return err
+	}
+	projectID, err := gitlab.ProjectIDFromGit()
+	if err != nil {
+		return err
+	}
+	return client.CreateMergeRequest(projectID, srcBranch, dstBranch, title, tags)
 }

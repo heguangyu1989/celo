@@ -86,11 +86,11 @@ response body) to a file.`,
   celo bench http https://example.com -n 100 -c 20
 
   # POST with headers and body, save the full report
-  celo bench http https://api.moonshot.cn/v1/chat/completions \
+  celo bench http https://example.com/v1/chat/completions \
     -X POST \
     -H "Content-Type: application/json" \
-    -H "Authorization: Bearer $MOONSHOT_API_KEY" \
-    -d '{"model":"kimi-k3-private-preview","messages":[{"role":"user","content":"你是？"}]}' \
+    -H "Authorization: Bearer $API_KEY" \
+    -d '{"model":"example-model","messages":[{"role":"user","content":"Hello"}]}' \
     -n 50 -c 10 -o report.json
 
   # Read the request body from a file
